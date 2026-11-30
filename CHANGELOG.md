@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.85 — 2026-11-30
+
+- 索引 `updateIndex` 加共享锁，避免并发丢更新。
+
 ## 0.9.84 — 2026-11-30
 
 - `goodsIds` 只给 ID 时按账本索引自动分店；`--check` 同步解析；并发汇总补 `requested/before/after/message`；新增 `index.mjs add` 建档。
