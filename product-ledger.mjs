@@ -112,18 +112,24 @@ export async function rebuildState(root, shop, goodsId) {
   return state;
 }
 
+function lockOwnerAlive(held) {
+  if (!held || held.host !== os.hostname() || !Number.isInteger(held.pid) || held.pid <= 0) return null;
+  try { process.kill(held.pid, 0); return true; } catch (e) { return e && e.code === "EPERM" ? true : false; }
+}
 export async function acquireLock({ root, shop, goodsId, owner = "agent", ttlMs = 10 * 60 * 1000 }) {
   const dir = productDir(root, shop, goodsId); await fs.mkdir(dir, { recursive: true });
   const file = path.join(dir, ".lock");
   try {
     const fh = await fs.open(file, "wx");
-    await fh.writeFile(JSON.stringify({ owner, time: new Date().toISOString(), ttlMs }), "utf8");
+    await fh.writeFile(JSON.stringify({ owner, pid: process.pid, host: os.hostname(), time: new Date().toISOString(), ttlMs }), "utf8");
     await fh.close();
     return { ok: true, file };
   } catch {
     const st = await fs.stat(file).catch(() => null);
-    if (st && Date.now() - st.mtimeMs > ttlMs) { await fs.rm(file, { force: true }); return acquireLock({ root, shop, goodsId, owner, ttlMs }); }
     let held = null; try { held = JSON.parse(await fs.readFile(file, "utf8")); } catch {}
+    const expired = st && Date.now() - st.mtimeMs > ttlMs;
+    const ownerDead = lockOwnerAlive(held) === false;
+    if (expired || ownerDead) { await fs.rm(file, { force: true }); return acquireLock({ root, shop, goodsId, owner, ttlMs }); }
     return { ok: false, file, held };
   }
 }
