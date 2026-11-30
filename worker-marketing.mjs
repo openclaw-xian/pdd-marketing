@@ -2533,6 +2533,9 @@ async function couponAudit() {
 async function main() {
 
   await openShop();
+  if (JOB.spaceRegistryPath && task) {
+    try { await fs.writeFile(JOB.spaceRegistryPath, JSON.stringify({ id: task.id != null ? task.id : null, name: JOB.spaceName || null, profile: JOB.profile, jobId: JOB.idx != null ? JOB.idx : null, createdAt: Date.now() }, null, 1), "utf8"); } catch {}
+  }
   const mode = String(JOB.mode || "");
   if (mode === "activity-list") return { status: "done", ...(await activityList()) };
   if (mode === "store-activity-list") return { status: "done", ...(await storeActivityList()) };

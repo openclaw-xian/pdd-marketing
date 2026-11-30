@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.71 — 2026-11-30
+
+- 并发异常恢复：run-concurrent 为每个临时 space 写登记表；独立 watchdog 在父进程被强杀后按登记清理；启动时清扫超过 15 分钟的僵尸 space。实测 coupon-audit 20 秒 SIGTERM 强杀后无残留。
+
 ## 0.9.70 — 2026-11-30
 
 - couponList 增加登录页检测：URL/页面出现登录/扫码时返回 login_required，不再 done+0 张假成功。

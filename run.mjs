@@ -89,6 +89,7 @@ async function runOne(store, i) {
   const job = {
     shop: store.shop, profile: store.profile || null, mode,
     spaceName: CFG.spaceName,
+    spaceRegistryPath: CFG.spaceRegistryPath,
     cleanupSpace: CFG.cleanupSpace === true,
     activityId: CFG.activityId,
     activityType: CFG.activityType,
