@@ -7,6 +7,7 @@ description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做�
 
 1. 自检：`node run.mjs --check`；也可以 `node run.mjs --check config.json`。
 2. 店铺：`shops` 可以只写店名。按 `storesConfig` → `PDD_STORES_CONFIG` → `~/.config/pdd/stores.json` → `<recordRoot|root>/_stores.json` 精确解析 profile；解析不到会列出可用 `shop → profile` 并 exit 3。
+- 只给 `goodsIds` 时 `shops` 可省略：按账本索引自动分店；未建档返回 `unknown_shop`，先跑 `node index.mjs add`。
 3. 最小只读：复制 `examples/quickstart.json`，填店铺名/目录。
 4. 先只读跑一遍，确认清单后再加 `confirm*` 做写操作。
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.84 — 2026-11-30
+
+- `goodsIds` 只给 ID 时按账本索引自动分店；`--check` 同步解析；并发汇总补 `requested/before/after/message`；新增 `index.mjs add` 建档。
+
 ## 0.9.83 — 2026-11-30
 
 - `--check` 输出 stores 候选路径；未给 shops 且无映射时给 `stores_not_configured` warning。

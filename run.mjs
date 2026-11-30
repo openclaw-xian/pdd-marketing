@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { resolveShops } from "./stores.mjs";
+import { resolveShops, groupGoodsIdsByShop } from "./stores.mjs";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { resolveLedgerRoot, saveLedgerRoot, assertCan, recordIntent, recordResult, acquireLock, releaseLock } from "./product-ledger.mjs";
@@ -37,6 +37,11 @@ const mode = String(CFG.mode || "");
 let shops = (CFG.shops || []).map((s) => typeof s === "string" ? { shop: s } : s).filter((s) => s && s.shop);
 const issues = [];
 const addIssue = (code, q) => issues.push({ code, question: q });
+if (!shops.length && Array.isArray(CFG.goodsIds) && CFG.goodsIds.length) {
+  const g = await groupGoodsIdsByShop(LEDGER_ROOT, CFG.goodsIds);
+  if (g.unknown.length) addIssue("unknown_shop", "未建档/索引缺失：" + g.unknown.join(", ") + "；先跑 node index.mjs add --shop <店铺> --goods-id " + g.unknown.join(","));
+  else shops = [...g.byShop].map(([shop, goodsIds]) => ({ shop, goodsIds }));
+}
 const storeRes = await resolveShops(shops, { cfg: CFG, recordRoot: RECORD_ROOT });
 shops = storeRes.shops;
 for (const e of storeRes.errors) {
@@ -95,7 +100,7 @@ if (mode === "coupon-close") {
 }
 if (mode === "platform-enroll" && CFG.confirmSubmit === true && CFG.allowRepeat !== true) {
   for (const store of shops) {
-    for (const goodsId of (CFG.goodsIds || [])) {
+    for (const goodsId of (store.goodsIds || CFG.goodsIds || [])) {
       const chk = await assertCan({ root: LEDGER_ROOT, shop: store.shop, goodsId, action: "platform-enroll", targetId: CFG.activityId });
       if (!chk.allowed) addIssue(chk.blocked, `商品 ${goodsId} 当前状态 ${chk.state.lifecycleStatus}，不能报名活动 ${CFG.activityId}`);
     }
@@ -125,7 +130,7 @@ async function runOne(store, i) {
     externalNote: CFG.externalNote !== false,
     gradient: CFG.gradient || "统一梯度",
     selectionMode: CFG.selectionMode || "普通添加",
-    goodsIds: CFG.goodsIds,
+    goodsIds: store.goodsIds || CFG.goodsIds,
     goodsId: CFG.goodsId,
     couponType: CFG.couponType,
     couponTypes: CFG.couponTypes || null,
@@ -178,7 +183,7 @@ async function recordStoreResult(store, result) {
   const evidence = path.join(RESULT_DIR, store.shop + ".json");
   if (mode === "platform-enroll") {
     const ok = result.submitted === true;
-    for (const goodsId of (CFG.goodsIds || [])) {
+    for (const goodsId of (store.goodsIds || CFG.goodsIds || [])) {
       await recordResult({ root: LEDGER_ROOT, skill: "pdd-marketing", shop: store.shop, action: "platform-enroll", goodsId, targetId: CFG.activityId, target: CFG.activityName || `活动 ${CFG.activityId}`, before: "未报名", after: ok ? { status: (result.record && result.record.status) || "审核中", verified: !!(result.record && result.record.found) } : { status: "failed" }, result: ok ? "success" : "failed", confirmation: { confirmSubmit: true, trafficProtection: CFG.trafficProtection }, runId: RUN_ID, evidence });
     }
   }
@@ -198,7 +203,7 @@ for (let i = 0; i < shops.length; i++) {
   const locks = [];
   let lockError = null;
   if (mode === "platform-enroll" || mode === "platform-cancel") {
-    for (const goodsId of (CFG.goodsIds || [])) {
+    for (const goodsId of (store.goodsIds || CFG.goodsIds || [])) {
       const l = await acquireLock({ root: LEDGER_ROOT, shop: shops[i].shop, goodsId });
       if (!l.ok) { lockError = "product_locked:" + goodsId; break; }
       locks.push(l);
@@ -211,10 +216,10 @@ for (let i = 0; i < shops.length; i++) {
   }
   try {
   if (mode === "platform-enroll" && CFG.confirmSubmit === true) {
-    for (const goodsId of (CFG.goodsIds || [])) await recordIntent({ root: LEDGER_ROOT, skill: "pdd-marketing", shop: shops[i].shop, goodsId, action: "platform-enroll", targetId: CFG.activityId, target: CFG.activityName || `活动 ${CFG.activityId}`, before: "未报名", confirmation: { confirmSubmit: true, trafficProtection: CFG.trafficProtection }, runId: RUN_ID, evidence: path.join(RESULT_DIR, shops[i].shop + ".json") });
+    for (const goodsId of (shops[i].goodsIds || CFG.goodsIds || [])) await recordIntent({ root: LEDGER_ROOT, skill: "pdd-marketing", shop: shops[i].shop, goodsId, action: "platform-enroll", targetId: CFG.activityId, target: CFG.activityName || `活动 ${CFG.activityId}`, before: "未报名", confirmation: { confirmSubmit: true, trafficProtection: CFG.trafficProtection }, runId: RUN_ID, evidence: path.join(RESULT_DIR, shops[i].shop + ".json") });
   }
   if (mode === "platform-cancel" && CFG.confirmCancel === true) {
-    for (const goodsId of (CFG.goodsIds || [])) await recordIntent({ root: LEDGER_ROOT, skill: "pdd-marketing", shop: shops[i].shop, goodsId, action: "platform-cancel", targetId: CFG.activityId, target: CFG.activityName || `活动 ${CFG.activityId}`, before: "已报名", confirmation: { confirmCancel: true }, runId: RUN_ID, evidence: path.join(RESULT_DIR, shops[i].shop + ".json") });
+    for (const goodsId of (shops[i].goodsIds || CFG.goodsIds || [])) await recordIntent({ root: LEDGER_ROOT, skill: "pdd-marketing", shop: shops[i].shop, goodsId, action: "platform-cancel", targetId: CFG.activityId, target: CFG.activityName || `活动 ${CFG.activityId}`, before: "已报名", confirmation: { confirmCancel: true }, runId: RUN_ID, evidence: path.join(RESULT_DIR, shops[i].shop + ".json") });
   }
   const r = await runOne(shops[i], i); done.push(r);
   try { await recordStoreResult(shops[i], r.result); } catch (e) { console.error("RECORD_FAILED " + (e && e.message || e)); }
