@@ -116,6 +116,8 @@ async function runOne(store, i) {
     couponName: CFG.couponName,
     couponTab: CFG.couponTab || null,
     couponAllPages: CFG.couponAllPages === true,
+    couponMaxPages: CFG.couponMaxPages != null ? Number(CFG.couponMaxPages) : null,
+    couponCloseMaxPages: CFG.couponCloseMaxPages != null ? Number(CFG.couponCloseMaxPages) : null,
     keepOpen: CFG.keepOpen == null ? null : CFG.keepOpen === true,
     extraDiscount: CFG.extraDiscount != null ? Number(CFG.extraDiscount) : null,
     surpriseExtraDiscount: CFG.surpriseExtraDiscount != null ? Number(CFG.surpriseExtraDiscount) : null,

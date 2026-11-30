@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.69 — 2026-11-30
+
+- 修复券创建 verify 全量翻页：verify 只读第一页。
+- coupon-list 全量默认最多 20 页并返回 truncated，couponMaxPages 可调。
+- coupon-close closeAll 默认最多 5 页，couponCloseMaxPages 可调。
+- 实测 cap2 只读 2 页；verify 创建+关闭 19.5s/19s，无残留。
+
 ## 0.9.68 — 2026-11-30
 
 - 优惠券文档恢复平台上限常量，测试金额脱敏。

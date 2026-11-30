@@ -443,6 +443,9 @@ description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做�
 - 面额不在平台允许区间时返回 `status:"needs"`，带 `suggestedRange`，`run.mjs` 退出码 4，不点创建
 - `extraDiscount` / `surpriseExtraDiscount` 不传 = 关闭；1～100 = 开启并写入金额
 - `coupon-list` 支持 `couponTab`（`active` / `ended` / `pending` / `all`），读取前自动关闭「新消息」弹窗
+- `coupon-list` 全量读取默认最多 20 页，返回 `truncated`；可用 `couponMaxPages` 调整，禁止默认扫 100 页。
+- `coupon-create` 的 `verify:true` 只读第一页，新券在首页；不再全量翻页。
+- `coupon-close` 的 `closeAll` 默认最多扫 5 页，可用 `couponCloseMaxPages` 调整。
 - `coupon-audit` 只读审计：一次运行、同一 space/page 内完成 active/ended/all 三个页签 + 三种券表单默认值 + 面额区间边界，实测 55.4s
 - `coupon-list` 返回结构化字段（type/goodsId/face/issue/claimed/remaining/perPerson/scope/status/cells）和 `statusCounts`；`couponAllPages:true` 逐页读取
 - `coupon-close` 支持 `couponName` 精确匹配；分页已修复（实测全部 153 张 / 17 页）

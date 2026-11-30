@@ -2139,7 +2139,7 @@ async function couponCreate(){
         for(let i=0;i<6;i++){
           await page.waitForTimeout(2000);
           const prevTab=JOB.couponTab, prevAll=JOB.couponAllPages;
-          JOB.couponTab="all"; JOB.couponAllPages=true;
+          JOB.couponTab="all"; JOB.couponAllPages=false;
           let list=null;
           try{ list=await couponList(); } finally { JOB.couponTab=prevTab; JOB.couponAllPages=prevAll; }
           const name=nameApplied||(formDefaults&&formDefaults.couponName)||"";
@@ -2150,7 +2150,7 @@ async function couponCreate(){
         if(!foundRow&&JOB.verifyAfterSec>0){
           await page.waitForTimeout(JOB.verifyAfterSec*1000);
           const prevTab=JOB.couponTab, prevAll=JOB.couponAllPages;
-          JOB.couponTab="all"; JOB.couponAllPages=true;
+          JOB.couponTab="all"; JOB.couponAllPages=false;
           let list=null;
           try{ list=await couponList(); } finally { JOB.couponTab=prevTab; JOB.couponAllPages=prevAll; }
           const name=nameApplied||(formDefaults&&formDefaults.couponName)||"";
@@ -2176,7 +2176,7 @@ async function couponCreate(){
   const successResult={status:"done", type, goodsIds, items, face, issue, couponName: nameApplied || (formDefaults && formDefaults.couponName) || null, perPersonApplied, useDaysApplied, followScopeApplied, claimDaysApplied, formDefaults, extras, fields, success:true, extra_setting:result.syncTool, low_price_confirmed:result.low_price_confirmed===true, pending_verification:result.pending_verification===true, verified:result.pending_verification===true?false:undefined, display_name:storeWide?"全店商品店铺关注券":undefined, custom_name_ignored:storeWide&&!!JOB.couponName, low_price_warnings:result.warnings||[], extras_requested:(JOB.extraDiscount>0||JOB.surpriseExtraDiscount>0), extras_verified:result.pending_verification===true?false:((JOB.extraDiscount>0||JOB.surpriseExtraDiscount>0)?/全站营销额外设置|额外优惠/.test(result.text||""):true), redirect_url:result.url||null, text:result.text};
   if(JOB.verify===true && result.pending_verification!==true){
     const prevTab=JOB.couponTab, prevAll=JOB.couponAllPages;
-    JOB.couponTab="all"; JOB.couponAllPages=true;
+    JOB.couponTab="all"; JOB.couponAllPages=false;
     let list=null;
     try{ list=await couponList(); } finally { JOB.couponTab=prevTab; JOB.couponAllPages=prevAll; }
     const name=nameApplied || (formDefaults && formDefaults.couponName) || "";
@@ -2263,7 +2263,7 @@ async function couponList(){
     });
     return {count:coupons.length,coupons};
   });
-  const maxPages=JOB.couponAllPages===true?100:1;
+  const maxPages=JOB.couponAllPages===true?Math.max(1,Math.min(100,Number(JOB.couponMaxPages||20))):1;
   const all=[];
   let pages=0;
   for(let n=1;n<=maxPages;n++){
@@ -2278,7 +2278,7 @@ async function couponList(){
   }
   const statusCounts={};
   for(const c of all){ const k=c.status||"unknown"; statusCounts[k]=(statusCounts[k]||0)+1; }
-  return {count:all.length,coupons:all,pages,statusCounts,tab:tab||"current",notices};
+  return {count:all.length,coupons:all,pages,truncated:JOB.couponAllPages===true&&pages>=maxPages,maxPages,statusCounts,tab:tab||"current",notices};
 }
 
 async function couponCloseAllRows(couponName,typeAliases,face){
@@ -2298,7 +2298,8 @@ async function couponCloseAllRows(couponName,typeAliases,face){
 
 async function couponCloseAllPages(couponName,typeAliases,face){
   const out=[];
-  for(let n=1;n<=100;n++){
+  const maxPages=Math.max(1,Math.min(100,Number(JOB.couponCloseMaxPages||5)));
+  for(let n=1;n<=maxPages;n++){
     if(n>1){
       const ok=await couponClickPage(n);
       if(!ok)break;
