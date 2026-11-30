@@ -12,7 +12,7 @@ if (!CFG_PATH) { console.error("用法: node run.mjs marketing-config.json"); pr
 async function readConfig(file) {
   let text;
   try { text = await fs.readFile(file, "utf8"); }
-  catch { console.error("配置文件不存在: " + file); process.exit(2); }
+  catch (e) { console.error((e && e.code === "ENOENT" ? "配置文件不存在: " : "配置读取失败: ") + file + (e && e.code !== "ENOENT" ? " | " + e.message : "")); process.exit(2); }
   text = text.replace(/^﻿/, "");
   try { return JSON.parse(text); }
   catch (e) { console.error("配置 JSON 解析失败: " + file + " | " + e.message); process.exit(2); }
@@ -33,7 +33,10 @@ const issues = [];
 const addIssue = (code, q) => issues.push({ code, question: q });
 const LEDGER_ROOT = resolveLedgerRoot(CFG);
 try { if (CFG.ledgerRoot && CFG.persistLedgerRoot !== false) saveLedgerRoot(LEDGER_ROOT); } catch {}
-if (!LEDGER_ROOT) addIssue("ledger_root_required", "首次使用请指定运营日志目录 ledgerRoot，不要默认 C 盘");
+const READ_ONLY_MODES = new Set(["activity-list","store-activity-list","coupon-types","coupon-list","coupon-audit","platform-preview","platform-search","platform-scan","platform-record","platform-status","platform-inventory"]);
+const readOnlyMode = READ_ONLY_MODES.has(mode);
+if (!LEDGER_ROOT && !readOnlyMode) addIssue("ledger_root_required", "首次使用请指定运营日志目录 ledgerRoot，不要默认 C 盘");
+if (!LEDGER_ROOT && readOnlyMode) console.error("WARN ledgerRoot 未配置（只读模式跳过记账）");
 
 if (!["activity-list", "store-activity-list", "store-activity-create", "store-activity-close", "coupon-types", "coupon-audit", "coupon-create", "coupon-list", "coupon-close", "platform-preview", "platform-search", "platform-scan", "platform-enroll", "platform-cancel", "platform-record", "platform-status", "platform-inventory"].includes(mode)) addIssue("mode_invalid", "未知 mode：" + mode + "；支持模式见 SKILL.md");
 if (!shops.length) addIssue("shops_missing", "config 需要 shops");
@@ -158,6 +161,7 @@ async function runOne(store, i) {
   return { shop: store.shop, result, wallSec: Number(((Date.now() - started) / 1000).toFixed(1)) };
 }
 async function recordStoreResult(store, result) {
+  if (!LEDGER_ROOT) return;
   const evidence = path.join(RESULT_DIR, store.shop + ".json");
   if (mode === "platform-enroll") {
     const ok = result.submitted === true;

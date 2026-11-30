@@ -530,6 +530,7 @@ description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做�
 - 只记录实际操作（报名/取消/创建/结束等），预览/只读不写操作账；`platform-status` 的状态核实会更新商品主档并留 `verify` 事件，这是只读例外。
 - 每个 skill 执行结束后，按商品写 `商品/<店铺>/<商品ID>/操作记录.jsonl`，并更新 `商品历史.md`。
 - 账本目录必须由用户指定 `ledgerRoot`（或共享配置/`PDD_LEDGER_ROOT`），不默认 C 盘。
+- 只读模式（`activity-list` / `coupon-list` / `platform-preview` 等）未配置 `ledgerRoot` 时只打印 warning 并跳过记账；写模式才返回 `ledger_root_required`。
 - `platform-enroll` 提交前按 店铺 + goodsId + activityId 查最近记录；已成功报过则返回 `duplicate_operation`，需 `allowRepeat:true` 才允许重复。
 - 取消成功后追加 `platform-cancel` 记录。
 

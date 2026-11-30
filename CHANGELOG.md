@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.79 — 2026-11-30
+
+- 只读模式不再强制 `ledgerRoot`：缺失时 warning 并跳过记账；写模式仍 exit 3。`readConfig` 区分 ENOENT 与其他读取错误。主示例补 `ledgerRoot`。实测无共享账本跑 `coupon-list` exit 0。
+
 ## 0.9.78 — 2026-11-30
 
 - 配置读取去 BOM；缺文件/JSON 错误改为单行提示 exit 2。补 `examples/run-concurrent.example.json` 和恢复文档链接；修正 README/SKILL 版本漂移。
