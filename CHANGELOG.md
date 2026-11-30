@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.70 — 2026-11-30
+
+- couponList 增加登录页检测：URL/页面出现登录/扫码时返回 login_required，不再 done+0 张假成功。
+- 实测 profile 用户配置 1：login_required，退出 5。
+
 ## 0.9.69 — 2026-11-30
 
 - 修复券创建 verify 全量翻页：verify 只读第一页。

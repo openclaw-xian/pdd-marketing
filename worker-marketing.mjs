@@ -20,6 +20,12 @@ async function waitForPage(fn, timeoutMs = 15000, intervalMs = 400) {
 const RECORD_DIR = (JOB.recordRoot || "records").replace(/\\/g, "/").replace(/\/$/, "") + "/" + JOB.shop;
 const SPACE_STATE = String(JOB.spaceStatePath || (os.homedir() + "/.pdd-marketing-spaces.json")).replace(/\\/g, "/");
 let task = null, page = null;
+async function checkLogin() {
+  const x = await page.evaluate(() => ({ url: location.href, body: (document.body.innerText || "").slice(0, 4000) }));
+  const loginUrl = /login|passport|signin/i.test(x.url);
+  const loginPage = /扫码登录|账号登录|请登录/.test(x.body) && !/商品推广|推广数据|商家后台|营销工具/.test(x.body);
+  if (loginUrl || loginPage) throw new Error("login_required:" + x.url);
+}
 function spaceKey(s){let h=0;for(const c of String(s||""))h=(h*31+c.codePointAt(0))>>>0;return h.toString(36);}
 async function withProfileLock(fn){
   const lock=path.join(os.tmpdir(),"pdd-marketing-space-lock-"+spaceKey(JOB.profile));
@@ -2212,6 +2218,7 @@ async function couponList(){
     await page.goto("https://mms.pinduoduo.com/tool/coupon?tab=1",{timeout:60000});
     await waitForPage(async()=>page.evaluate(()=>[...document.querySelectorAll("tr")].filter(x=>x.offsetParent).length>1),15000);
   }
+  await checkLogin();
   const notices=await dismissCouponNotices();
   const tab=String(JOB.couponTab||"").trim();
   if(tab){
