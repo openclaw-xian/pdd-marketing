@@ -183,3 +183,40 @@ export async function assertCan({ root, skill = DEFAULT_SKILL, shop, goodsId, ac
   if (action === "delist" && Array.isArray(state.activeActivities) && state.activeActivities.some((x) => !["已取消", "已结束"].includes(x.status))) warnings.push("activity_active");
   return { allowed: !blocked, blocked, warnings, state, pending };
 }
+
+export async function readIndex(root) {
+  try {
+    const j = JSON.parse(await fs.readFile(path.join(root, "索引", "商品索引.json"), "utf8"));
+    return Array.isArray(j.entries) ? j.entries : [];
+  } catch { return []; }
+}
+
+export async function resolveShopByGoodsId(root, goodsId) {
+  const id = String(goodsId);
+  const hits = (await readIndex(root)).filter((e) => String(e.goodsId) === id);
+  if (hits.length) {
+    hits.sort((a, b) => String(b.lastTime || "").localeCompare(String(a.lastTime || "")));
+    return { shop: hits[0].shop, source: "index", matches: hits, conflict: hits.length > 1 };
+  }
+  let shops = [];
+  try { shops = await fs.readdir(path.join(root, "商品")); } catch {}
+  for (const shop of shops) {
+    const sp = statePath(root, shop, id);
+    try { await fs.access(sp); } catch { continue; }
+    const st = await readState(root, shop, id).catch(() => null);
+    if (st && st.shop) return { shop: st.shop, source: "state", matches: [st] };
+  }
+  return { shop: null, source: "none", matches: [] };
+}
+
+export async function groupGoodsIdsByShop(root, goodsIds) {
+  const byShop = new Map();
+  const unknown = [];
+  for (const id of (goodsIds || []).map(String)) {
+    const r = await resolveShopByGoodsId(root, id);
+    if (!r.shop) { unknown.push(id); continue; }
+    if (!byShop.has(r.shop)) byShop.set(r.shop, []);
+    byShop.get(r.shop).push(id);
+  }
+  return { byShop, unknown };
+}

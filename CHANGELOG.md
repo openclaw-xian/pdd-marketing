@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.86 — 2026-11-30
+
+- resolver 合并到 `product-ledger.mjs`，`stores.mjs` 改为 re-export；索引更新共享锁。
+
 ## 0.9.85 — 2026-11-30
 
 - 索引 `updateIndex` 加共享锁，避免并发丢更新。
