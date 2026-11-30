@@ -127,7 +127,8 @@ export async function acquireLock({ root, shop, goodsId, owner = "agent", ttlMs 
   } catch {
     const st = await fs.stat(file).catch(() => null);
     let held = null; try { held = JSON.parse(await fs.readFile(file, "utf8")); } catch {}
-    const expired = st && Date.now() - st.mtimeMs > ttlMs;
+    const sameHostPid = !!(held && held.host === os.hostname() && Number.isInteger(held.pid) && held.pid > 0);
+    const expired = st && !sameHostPid && Date.now() - st.mtimeMs > ttlMs;
     const ownerDead = lockOwnerAlive(held) === false;
     if (expired || ownerDead) { await fs.rm(file, { force: true }); return acquireLock({ root, shop, goodsId, owner, ttlMs }); }
     return { ok: false, file, held };
