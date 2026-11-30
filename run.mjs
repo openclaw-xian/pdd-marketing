@@ -14,7 +14,7 @@ const SELF_DIR = path.dirname(fileURLToPath(import.meta.url));
 const WORKER = String(CFG.worker || path.join(SELF_DIR, "worker-marketing.mjs")).replace(/\\/g, "/");
 const EGO = String(CFG.ego || path.join(os.homedir(), ".local", "share", "ego", "active_version_dir", "ego-browser.exe")).replace(/\\/g, "/");
 const RECORD_ROOT = String(CFG.recordRoot || "").replace(/\\/g, "/").replace(/\/$/, "");
-const RUN_ID = "marketing-" + new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+const RUN_ID = String(CFG.runId || ("marketing-" + new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)));
 const RUN_DIR = path.join(RECORD_ROOT || ".", "_runs", RUN_ID);
 const RESULT_DIR = path.join(RUN_DIR, "results");
 const LOG_DIR = path.join(RUN_DIR, "logs");
@@ -88,6 +88,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function runOne(store, i) {
   const job = {
     shop: store.shop, profile: store.profile || null, mode,
+    spaceName: CFG.spaceName,
+    cleanupSpace: CFG.cleanupSpace === true,
     activityId: CFG.activityId,
     activityType: CFG.activityType,
     activityName: CFG.activityName || null,

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.66 — 2026-11-30
+
+- 新增 run-concurrent：job 级并发，一 job 一 space + 一 page。
+- worker 支持并发 spaceName、按 profile 创建锁、page 就绪校验、任务结束清理临时 space。
+- run.mjs 支持 CFG.runId，避免并发 job 结果目录撞车。
+- 同 goodsId 并发 job 加文件锁串行。
+- 实测同 profile 两个 coupon-list 并发：2/2 done，临时 space 已清理。
+
 ## 0.9.65 — 2026-11-28
 
 

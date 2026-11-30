@@ -602,6 +602,20 @@ description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做�
 - `warnings[]` 只在页面显示运费模板等提示时返回，可能为空，不参与阻断。
 - `activityType` 优先从活动卡片「去报名」URL 取；多数活动 `activityType = activityId`，可先试，失败再取 URL。
 
+## 并发
+
+```bash
+node run-concurrent.mjs config.json
+```
+
+- `profile` = 店铺登录身份；`space` = 并发单位；`page` = space 内操作页。
+- 一个并发 job 必须独占一个 `space + page`；同一 space 内的标签页不并发。
+- 同一个 profile 可以并发，但每个 job 用独立 space；不同 profile 天然独立。
+- 同 profile 的 space/page 创建阶段按 profile 文件锁串行，page 就绪后再并发执行。
+- 同一个 `goodsId` 加商品锁，禁止两个 job 同时改同一条商品/计划。
+- 并发临时 space 默认任务结束 `finish({keep:[]})` 清理；需要保留时在 job 里设 `cleanupSpace:false`。
+- 每个 job 独立 `runId`/结果路径，失败不伪造成功。
+
 ## 多店铺约定
 
 - 一个 `profile` 只对应一个店铺，`profile` 是唯一身份。
