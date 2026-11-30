@@ -448,6 +448,7 @@ description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做�
 - `coupon-create` 默认只预览；**必须显式 `confirmCreate:true` 才真正创建**
 - `dryRun:true` 返回 `formDefaults` / `validRange`，用于创建前和用户对齐
 - 面额不在平台允许区间时返回 `status:"needs"`，带 `suggestedRange`，`run.mjs` 退出码 4，不点创建
+- 同批既有 failed 又有 needs 时，退出码按 failed=5 优先。
 - `extraDiscount` / `surpriseExtraDiscount` 不传 = 关闭；1～100 = 开启并写入金额
 - `coupon-list` 支持 `couponTab`（`active` / `ended` / `pending` / `all`），读取前自动关闭「新消息」弹窗
 - `coupon-list` 全量读取默认最多 20 页，返回 `truncated`；可用 `couponMaxPages` 调整，禁止默认扫 100 页。

@@ -220,6 +220,7 @@ for (let i = 0; i < shops.length; i++) {
 const report = { runId: RUN_ID, mode, recordRoot: RECORD_ROOT, ledgerRoot: LEDGER_ROOT, stores: done.map((d) => ({ shop: d.shop, wallSec: d.wallSec, ...d.result })) };
 await fs.writeFile(path.join(RUN_DIR, "report.json"), JSON.stringify(report, null, 1), "utf8");
 console.log("REPORT=" + path.join(RUN_DIR, "report.json"));
+if (report.stores.some((s) => s.status === "failed")) process.exit(5);
 const blocked = report.stores.filter((s) => s.status === "needs" || s.needs);
 if (blocked.length) {
   console.log("NEEDS");
@@ -232,4 +233,4 @@ if (needs.length) {
   for (const s of needs) console.log("NEEDS " + s.shop + ": " + (s.message || s.error));
   process.exit(4);
 }
-if (report.stores.some((s) => s.status === "failed")) process.exit(5);
+

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.81 — 2026-11-30
+
+- 退出码统一：同批既有 failed 又有 needs 时，failed=5 优先。
+
 ## 0.9.80 — 2026-11-30
 
 - 新增 `stores.mjs`：`shops` 可只写店名，按 `storesConfig` / `PDD_STORES_CONFIG` / `~/.config/pdd/stores.json` / `<recordRoot>/_stores.json` 精确解析 profile；未知店名 exit 3 并列出可用映射。新增 `check.mjs` 与 `node run.mjs --check`；补 `examples/quickstart.json`。
