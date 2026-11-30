@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.80 — 2026-11-30
+
+- 新增 `stores.mjs`：`shops` 可只写店名，按 `storesConfig` / `PDD_STORES_CONFIG` / `~/.config/pdd/stores.json` / `<recordRoot>/_stores.json` 精确解析 profile；未知店名 exit 3 并列出可用映射。新增 `check.mjs` 与 `node run.mjs --check`；补 `examples/quickstart.json`。
+
 ## 0.9.79 — 2026-11-30
 
 - 只读模式不再强制 `ledgerRoot`：缺失时 warning 并跳过记账；写模式仍 exit 3。`readConfig` 区分 ENOENT 与其他读取错误。主示例补 `ledgerRoot`。实测无共享账本跑 `coupon-list` exit 0。

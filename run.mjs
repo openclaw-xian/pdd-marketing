@@ -3,10 +3,16 @@ import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
+import { resolveShops } from "./stores.mjs";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { resolveLedgerRoot, saveLedgerRoot, assertCan, recordIntent, recordResult, acquireLock, releaseLock } from "./product-ledger.mjs";
 
+if (process.argv.includes("--check")) {
+  const checkArg = process.argv.slice(2).find((x) => x !== "--check" && !x.startsWith("--")) || "";
+  const { runCheck } = await import("./check.mjs");
+  process.exit(await runCheck(checkArg));
+}
 const CFG_PATH = process.argv[2];
 if (!CFG_PATH) { console.error("用法: node run.mjs marketing-config.json"); process.exit(2); }
 async function readConfig(file) {
@@ -28,9 +34,12 @@ const RESULT_DIR = path.join(RUN_DIR, "results");
 const LOG_DIR = path.join(RUN_DIR, "logs");
 const RUNTIME = path.join(os.tmpdir(), "pdd-marketing-runtime", RUN_ID);
 const mode = String(CFG.mode || "");
-const shops = (CFG.shops || []).map((s) => typeof s === "string" ? { shop: s } : s).filter((s) => s && s.shop);
+let shops = (CFG.shops || []).map((s) => typeof s === "string" ? { shop: s } : s).filter((s) => s && s.shop);
 const issues = [];
 const addIssue = (code, q) => issues.push({ code, question: q });
+const storeRes = await resolveShops(shops, { cfg: CFG, recordRoot: RECORD_ROOT });
+shops = storeRes.shops;
+if (storeRes.unresolved.length) addIssue("stores_not_found", "未解析 profile：" + storeRes.unresolved.join(", ") + "；可用映射：" + (storeRes.mapping.map((x) => x.shop + " → " + x.profile).join("; ") || "无") + "；请配置 storesConfig 或 <recordRoot>/_stores.json");
 const LEDGER_ROOT = resolveLedgerRoot(CFG);
 try { if (CFG.ledgerRoot && CFG.persistLedgerRoot !== false) saveLedgerRoot(LEDGER_ROOT); } catch {}
 const READ_ONLY_MODES = new Set(["activity-list","store-activity-list","coupon-types","coupon-list","coupon-audit","platform-preview","platform-search","platform-scan","platform-record","platform-status","platform-inventory"]);

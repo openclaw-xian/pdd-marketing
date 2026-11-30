@@ -3,6 +3,13 @@ name: pdd-marketing
 description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做商品立减券、店铺关注券、惊喜券；活动包含店铺自建活动与平台活动报名。商品用 goodsIds；默认值优先沿用页面系统推荐；平台活动按 activityId；所有折扣/报名价逐 SKU 读取并报告区间，不合并成一个总折扣；默认只读预览，写操作必须显式确认。Use when 用户要建优惠券、建店铺活动、报名平台活动，或查看活动/优惠券数据。Negative：不做直播券、短信券、客服券、模板券；不自动提交平台活动。
 ---
 
+## 首次使用（30 秒）
+
+1. 自检：`node run.mjs --check`；也可以 `node run.mjs --check config.json`。
+2. 店铺：`shops` 可以只写店名。按 `storesConfig` → `PDD_STORES_CONFIG` → `~/.config/pdd/stores.json` → `<recordRoot|root>/_stores.json` 精确解析 profile；解析不到会列出可用 `shop → profile` 并 exit 3。
+3. 最小只读：复制 `examples/quickstart.json`，填店铺名/目录。
+4. 先只读跑一遍，确认清单后再加 `confirm*` 做写操作。
+
 ## 执行铁律（最高优先级，违反即停止）
 
 任何进活动页的操作，包括只读查看 SKU，都必须按顺序执行：
