@@ -483,7 +483,7 @@ description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做�
 
 ## 状态
 
-**定稿：0.9.65（2026-11-28）。**
+**最后实测版本：见 VERSION。**
 
 已交付并实测：
 - 优惠券三种：商品立减券、店铺关注券、惊喜券
@@ -622,7 +622,8 @@ node run-concurrent.mjs config.json
 - 管理命令：`node space.mjs list` 查看 space；`node space.mjs clean <spaceId|spaceName>` 精确清理；`node space.mjs sweep [minAgeMin]` 清扫僵尸 space。只清 `ownership=agent`。
 - 自测：`node cleanup-self-test.mjs [profile]`；不打开商品页，只验证死锁回收、临时 space 创建/清理。
 - watchdog 自测：`node watchdog-self-test.mjs`；验证父进程强杀后清理请求正确，以及 `run.done` 时不误清理。
-- 超时：`jobTimeoutSec` 生效；超时杀进程树、清理登记 space、返回 `job_timeout`。同机活锁不会按时间误删。
+- 超时：`jobTimeoutSec` 生效；超时杀进程树、清理登记 space、返回 `job_timeout`。
+- 恢复细节见 [references/concurrency-recovery.md](references/concurrency-recovery.md)。同机活锁不会按时间误删。
 - 每个 job 独立 `runId`/结果路径，失败不伪造成功。
 
 ## 多店铺约定

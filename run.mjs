@@ -9,7 +9,15 @@ import { resolveLedgerRoot, saveLedgerRoot, assertCan, recordIntent, recordResul
 
 const CFG_PATH = process.argv[2];
 if (!CFG_PATH) { console.error("用法: node run.mjs marketing-config.json"); process.exit(2); }
-const CFG = JSON.parse(await fs.readFile(CFG_PATH, "utf8"));
+async function readConfig(file) {
+  let text;
+  try { text = await fs.readFile(file, "utf8"); }
+  catch { console.error("配置文件不存在: " + file); process.exit(2); }
+  text = text.replace(/^﻿/, "");
+  try { return JSON.parse(text); }
+  catch (e) { console.error("配置 JSON 解析失败: " + file + " | " + e.message); process.exit(2); }
+}
+const CFG = await readConfig(CFG_PATH);
 const SELF_DIR = path.dirname(fileURLToPath(import.meta.url));
 const WORKER = String(CFG.worker || path.join(SELF_DIR, "worker-marketing.mjs")).replace(/\\/g, "/");
 const EGO = String(CFG.ego || path.join(os.homedir(), ".local", "share", "ego", "active_version_dir", "ego-browser.exe")).replace(/\\/g, "/");

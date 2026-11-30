@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.78 — 2026-11-30
+
+- 配置读取去 BOM；缺文件/JSON 错误改为单行提示 exit 2。补 `examples/run-concurrent.example.json` 和恢复文档链接；修正 README/SKILL 版本漂移。
+
 ## 0.9.77 — 2026-11-30
 
 - 新增 `watchdog-self-test.mjs`：fake 父进程强杀和 `run.done` 两种场景，验证登记表读取、清理请求、`attempts=1`。
