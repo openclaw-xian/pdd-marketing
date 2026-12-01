@@ -541,6 +541,7 @@ description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做�
 - 账本目录必须由用户指定 `ledgerRoot`（或共享配置/`PDD_LEDGER_ROOT`），不默认 C 盘。
 - 只读模式（`activity-list` / `coupon-list` / `platform-preview` 等）未配置 `ledgerRoot` 时只打印 warning 并跳过记账；写模式才返回 `ledger_root_required`。
 - `platform-enroll` 提交前按 店铺 + goodsId + activityId 查最近记录；已成功报过则返回 `duplicate_operation`，需 `allowRepeat:true` 才允许重复。
+- `activityPrice` 可选：传数字时对每个商品整组 SKU 设同一活动价，返回 `priceApplied[goodsId]`；不传时行为与旧版一致。只支持整商品统一价，不做 SKU 级不同价；平台建议价/折扣区间由平台校验，失败返回 `failed`。
 - 取消成功后追加 `platform-cancel` 记录。
 
 ## 新会话 / 任何 agent 必读
@@ -589,7 +590,7 @@ description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做�
 | coupon-create | couponType、faceAmount 或 items、issueCount；couponName 可选 | confirmCreate、confirmLowPrice | 0/3/4/5 |
 | coupon-close | goodsIds 或 couponName | confirmClose | 0/3/4/5 |
 | platform-preview / search / scan / record / status / inventory | activityId、activityType、goodsIds | 只读 | 0/3/4/5 |
-| platform-enroll | activityId、activityType、goodsIds、trafficProtection | confirmSubmit | 0/3/4/5 |
+| platform-enroll | activityId、activityType、goodsIds、trafficProtection；activityPrice 可选 | confirmSubmit | 0/3/4/5 |
 | platform-cancel | activityName 或 activityId、goodsIds | confirmCancel | 0/3/4/5 |
 
 - `0`：完成/预览

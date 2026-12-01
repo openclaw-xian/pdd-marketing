@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.87 — 2026-12-01
+
+- 合并 platform-enroll/activity-cancel 锁循环 `store` 未定义修复。
+- `platform-enroll` 新增可选 `activityPrice`：整商品统一活动价，返回 `priceApplied`；preflight 校验 >0 数字；SKILL 补字段/说明。
+
 ## 0.9.86 — 2026-11-30
 
 - resolver 合并到 `product-ledger.mjs`，`stores.mjs` 改为 re-export；索引更新共享锁。

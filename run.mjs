@@ -65,6 +65,7 @@ if (mode === "platform-preview" || mode === "platform-search" || mode === "platf
   if ((mode === "platform-preview" || mode === "platform-search" || mode === "platform-enroll") && (!Array.isArray(CFG.goodsIds) || !CFG.goodsIds.length)) addIssue("goods_ids_missing", "platform-preview/platform-search 需要 goodsIds");
 }
 if (mode === "platform-enroll" && CFG.confirmSubmit === true && !["on", "off"].includes(String(CFG.trafficProtection || ""))) addIssue("traffic_protection_required", "报名前必须确认流量保护：trafficProtection 设为 on 或 off");
+if (mode === "platform-enroll" && CFG.activityPrice != null) { const ap = Number(CFG.activityPrice); if (!Number.isFinite(ap) || ap <= 0) addIssue("activity_price_invalid", "activityPrice 必须是 >0 的数字"); }
 if (mode === "coupon-create") {
   if (!CFG.couponType) addIssue("coupon_type_missing", "coupon-create 需要 couponType");
   const storeWide = CFG.couponType === "店铺关注券" && ["all", "全店", "store"].includes(String(CFG.followScope || "").toLowerCase());
@@ -161,6 +162,7 @@ async function runOne(store, i) {
     selectOnly: CFG.selectOnly === true,
     expandSkus: CFG.expandSkus === true,
     confirmSubmit: CFG.confirmSubmit === true,
+    activityPrice: CFG.activityPrice != null ? Number(CFG.activityPrice) : null,
     trafficProtection: CFG.trafficProtection || null,
     recordRoot: CFG.recordRoot,
     resultPath: path.join(RESULT_DIR, store.shop + ".json"),
@@ -203,7 +205,7 @@ for (let i = 0; i < shops.length; i++) {
   const locks = [];
   let lockError = null;
   if (mode === "platform-enroll" || mode === "platform-cancel") {
-    for (const goodsId of (store.goodsIds || CFG.goodsIds || [])) {
+    for (const goodsId of (shops[i].goodsIds || CFG.goodsIds || [])) {
       const l = await acquireLock({ root: LEDGER_ROOT, shop: shops[i].shop, goodsId });
       if (!l.ok) { lockError = "product_locked:" + goodsId; break; }
       locks.push(l);

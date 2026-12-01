@@ -1326,10 +1326,62 @@ async function platformEnroll() {
     selected = await selectTargetProduct(goodsId);
   }
   if(selected!==goodsIds.length) throw new Error("target_selection_count_mismatch:"+selected+"/"+goodsIds.length);
+  const priceOverride = JOB.activityPrice != null ? Number(JOB.activityPrice) : null;
+  const priceApplied = {};
+  if (priceOverride != null) {
+    if (!Number.isFinite(priceOverride) || priceOverride <= 0) throw new Error("activity_price_invalid:" + JOB.activityPrice);
+    for (const goodsId of goodsIds) {
+      const expanded = await page.evaluate((gid) => {
+        const tx = (x) => (x ? (x.innerText || x.textContent || "").trim() : "");
+        const rows = [...document.querySelectorAll("tr")].filter((x) => x.offsetParent);
+        const start = rows.findIndex((r) => new RegExp("ID[：:]\\s*" + gid).test(tx(r)));
+        if (start < 0) return "row_not_found";
+        for (let i = start; i < Math.min(rows.length, start + 6); i++) {
+          const text = tx(rows[i]);
+          if (/收起/.test(text)) return "already";
+          if (/展开更多规格/.test(text)) {
+            const arrow = [...rows[i].querySelectorAll("span,svg")].filter((x) => x.offsetParent).pop();
+            if (arrow) { arrow.click(); return "clicked"; }
+          }
+        }
+        return "no_expand";
+      }, goodsId);
+      log("activity_price_expand", JSON.stringify({ goodsId, expanded }));
+      await page.waitForTimeout(2200);
+      const applied = await page.evaluate(({ gid, price }) => {
+        const tx = (x) => (x ? (x.innerText || x.textContent || "").trim() : "");
+        const rows = [...document.querySelectorAll("tr")].filter((x) => x.offsetParent);
+        const start = rows.findIndex((r) => new RegExp("ID[：:]\\s*" + gid).test(tx(r)));
+        if (start < 0) return { ok: false, reason: "row_not_found" };
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+        const inputs = [];
+        for (let i = start; i < rows.length; i++) {
+          const text = tx(rows[i]);
+          if (i > start && /ID[：:]\s*\d{6,}/.test(text)) break;
+          for (const inp of rows[i].querySelectorAll("input[type=text]")) {
+            const v = String(inp.value || "");
+            if (/^\d+(\.\d+)?$/.test(v) && !/搜索|商品名称/.test(inp.placeholder || "")) inputs.push(inp);
+          }
+        }
+        const values = [];
+        for (const inp of inputs) {
+          setter.call(inp, String(price));
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+          values.push(inp.value);
+        }
+        return { ok: inputs.length > 0, count: inputs.length, values };
+      }, { gid: goodsId, price: priceOverride });
+      if (!applied.ok) throw new Error("activity_price_not_applied:" + goodsId + ":" + (applied.reason || "no_input"));
+      priceApplied[goodsId] = applied;
+      log("activity_price_set", JSON.stringify({ goodsId, count: applied.count }));
+      await page.waitForTimeout(600);
+    }
+  }
   const traffic = await setTrafficProtection(JOB.trafficProtection !== "off");
   const confirmSubmit = JOB.confirmSubmit === true;
   if (!confirmSubmit) {
-    return {status:"done", submitted:false, selectedBefore:selected, traffic, message:"prepared_no_submit"};
+    return {status:"done", submitted:false, selectedBefore:selected, traffic, priceApplied, message:"prepared_no_submit"};
   }
   const submit = await page.evaluate(() => {
     const t=(x)=>(x?(x.innerText||x.textContent||"").trim():"");
@@ -1346,7 +1398,7 @@ async function platformEnroll() {
   });
   const records=[];
   if(result.success){ for(const goodsId of goodsIds) records.push(await readEnrollmentRecord(goodsId)); }
-  return {status:"done", submitted:result.success, selectedBefore:selected, traffic, result, records};
+  return {status:"done", submitted:result.success, selectedBefore:selected, traffic, priceApplied, result, records};
 }
 async function platformPreview() {
   const activityId = String(JOB.activityId || "").trim();
