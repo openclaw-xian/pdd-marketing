@@ -513,7 +513,7 @@
 
 踩坑（本次实测，逐条都踩过）：
 
-- **exit 0 不等于报名成功**：提交被拒时 `platform-enroll` 仍返回 `status:"done"`、`exit 0`，只是 `submitted:false` 且 `result.text` 里带「报名失败」；判定必须看 `submitted`/`result.success` 和报名记录回读，不能只看退出码。
+- **提交失败不再 exit 0**：`platform-enroll` 在 `confirmSubmit:true` 但 `submitted:false` 时返回 `failed / submit_not_successful`、exit 5；仍必须看 `submitted`/`result.success` 和报名记录回读。
 - **连续同价重试没用**：页面建议价/默认活动价都显示 28.40 时，连续两次提交被同一句拒绝；失败一次就停下读建议价、问用户，不要拿默认价反复点。
 - **重载页面不会自动刷新建议价**：加 cache-buster 重载、再等 12s，页面「建议价格(元)」仍是旧值 28.40；不要指望页面自己给出新建议价，只能按用户确认的价格重提。
 - **activityPrice 实际是整商品统一价**：worker 会先展开该商品全部 SKU（已展开则跳过），再对分组内数值型输入框统一赋值，并回读 `priceApplied.values`；要核对 `priceApplied.count` 与页面 SKU 数是否一致；`count` 是数值型 input 数，不保证等于 SKU 数。每个 `values` 都等于目标价，才算设置成功。

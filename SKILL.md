@@ -428,7 +428,7 @@ description: 拼多多多店铺「营销活动 + 优惠券」：优惠券只做�
    - 把「建议价 vs 当前默认活动价」报给用户，由用户决定重提价格；**不得自动降价、不得循环降价试探**
    - 用户确认后用 `platform-enroll` + `activityPrice`（整商品统一价，通常需低于建议价，最终以平台校验为准）重提；重提仍执行顶部清空/校验铁律，不复用旧状态
    - 仍失败就停，把平台原文报给用户
-   - **提交失败时 run.mjs 仍可能 exit 0**：必须看 `submitted`/`result.success` 与报名记录回读，不能只看退出码
+   - 提交失败时 run.mjs 现在返回 `failed / submit_not_successful`、exit 5；仍必须看 `submitted`/`result.success` 与报名记录回读
    - 实测（2026-12-01）：页面建议价/默认活动价均为 28.40，连续两次被拒；`activityPrice: 28.39` 重提成功（4 个 SKU 统一价）
    - 细节见 [references/platform-enrollment.md](references/platform-enrollment.md) 第 21 节
 
