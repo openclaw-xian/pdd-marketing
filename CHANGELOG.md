@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.89 — 2026-12-01
+
+- 补平台报名失败「建议价已更新」处理：activityPrice 重提、exit 0 不等于成功、失败落账、暂时失效不取消；修正 priceApplied.count 不保证等于 SKU 数的口径。
+
 ## 0.9.88 — 2026-12-01
 
 - 并发文档补齐：参数表、并发产物、job_timeout/rate_limited 退出码；README 加 run-concurrent 入口；示例补 staggerMs/jobTimeoutSec。无代码逻辑变更。
