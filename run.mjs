@@ -176,6 +176,10 @@ async function runOne(store, i) {
   const deadline = started + Number(CFG.jobTimeoutSec || 300) * 1000;
   while (!result && Date.now() < deadline) { try { result = JSON.parse(await fs.readFile(job.resultPath, "utf8")); } catch (e) { await sleep(500); } }
   if (!result) result = { ok: false, status: "failed", error: "no_result_file" };
+  if (mode === "platform-enroll" && CFG.confirmSubmit === true && result && result.status === "done" && result.submitted !== true) {
+    result.status = "failed";
+    result.error = result.error || "submit_not_successful";
+  }
   try { if (!child.killed) child.kill(); } catch (e) {}
   try { await fs.rm(wrapper, { force: true }); } catch (e) {}
   return { shop: store.shop, result, wallSec: Number(((Date.now() - started) / 1000).toFixed(1)) };

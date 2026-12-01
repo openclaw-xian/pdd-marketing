@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.90 — 2026-12-01
+
+- `platform-enroll` 在 `confirmSubmit:true` 但 `submitted:false` 时改为 `failed / submit_not_successful`，退出码 5，避免 exit 0 假成功。
+
 ## 0.9.89 — 2026-12-01
 
 - 补平台报名失败「建议价已更新」处理：activityPrice 重提、exit 0 不等于成功、失败落账、暂时失效不取消；修正 priceApplied.count 不保证等于 SKU 数的口径。
