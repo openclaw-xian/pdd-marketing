@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.88 — 2026-12-01
+
+- 并发文档补齐：参数表、并发产物、job_timeout/rate_limited 退出码；README 加 run-concurrent 入口；示例补 staggerMs/jobTimeoutSec。无代码逻辑变更。
+
 ## 0.9.87 — 2026-12-01
 
 - 合并 platform-enroll/activity-cancel 锁循环 `store` 未定义修复。

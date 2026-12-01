@@ -9,5 +9,7 @@
       "profile": "<profile-A>",
       "mode": "coupon-list"
     }
-  ]
+  ],
+  "staggerMs": 2000,
+  "jobTimeoutSec": 220
 }

@@ -64,3 +64,11 @@ node run.mjs marketing-config.json
 ## 共享账本配置
 
 首次指定 `ledgerRoot` 后会写入共享配置（默认 `%USERPROFILE%/.config/pdd/ledger.json`，可用 `PDD_LEDGER_CONFIG` 覆盖）。其他 skill 自动读取，不再重复询问；配置里只存目录指针，不存业务数据。
+
+## 并发
+
+```bash
+node run-concurrent.mjs examples/run-concurrent.example.json
+```
+
+一个 job 一个 space；`concurrency` 默认全开；同 profile 第 n 个 job 有 `n × staggerMs` 启动错峰；同 goodsId 商品锁串行。
